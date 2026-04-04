@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "skills": {
+    "agent-browser": {
+      "version": "0.2.0",
+      "installedAt": 1774109337362
+    },
+    "agent-reach": {
+      "version": "1.1.0",
+      "installedAt": 1774902303656
+    },
+    "auto-updater": {
+      "version": "1.0.0",
+      "installedAt": 1775246642142
+    },
+    "find-skills": {
+      "version": "1.0.0",
+      "installedAt": 1774902061373
+    },
+    "github": {
+      "version": "1.0.0",
+      "installedAt": 1774901761344
+    },
+    "openclaw-agent-optimize": {
+      "version": "1.2.1",
+      "installedAt": 1774902242792
+    },
+    "openclaw-tavily-search": {
+      "version": "0.1.0",
+      "installedAt": 1774901701509
+    },
+    "proactive-agent-lite": {
+      "version": "1.0.0",
+      "installedAt": 1774902121692
+    },
+    "self-improving-agent-cn": {
+      "version": "1.0.0",
+      "installedAt": 1774902362181
+    },
+    "skillhub-preference": {
+      "version": "1.0.0",
+      "installedAt": 1774902121693
+    },
+    "skill-vetter": {
+      "version": "1.0.0",
+      "installedAt": 1774902064369
+    },
+    "summarize": {
+      "version": "1.0.0",
+      "installedAt": 1774901704216
+    },
+    "tencentcloud-lighthouse-skill": {
+      "version": "1.0.0",
+      "installedAt": 1774901882216
+    },
+    "tencent-cos-skill": {
+      "version": "1.0.6",
+      "installedAt": 1774902003397
+    },
+    "tencent-docs": {
+      "version": "1.0.21",
+      "installedAt": 1774901946876
+    },
+    "wecom-doc": {
+      "version": "1.0.1",
+      "installedAt": 1775246893119
+    }
+  }
+}

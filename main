@@ -1,0 +1,26 @@
+{
+  "agent:main:lightclawbot:direct:1407429596": {
+    "updatedAt": 1774510115036,
+    "deliveryContext": {
+      "channel": "lightclawbot",
+      "to": "user:1407429596",
+      "accountId": "default"
+    },
+    "lastChannel": "lightclawbot",
+    "lastTo": "user:1407429596",
+    "lastAccountId": "default",
+    "sessionId": "4b35328e-1e07-4146-a3b8-03c3fa1a41bb"
+  },
+  "agent:main:main": {
+    "updatedAt": 1774510115090,
+    "deliveryContext": {
+      "channel": "lightclawbot",
+      "to": "user:1407429596",
+      "accountId": "default"
+    },
+    "lastChannel": "lightclawbot",
+    "lastTo": "user:1407429596",
+    "lastAccountId": "default",
+    "sessionId": "1bebd181-e294-410b-8893-2122909c81f5"
+  }
+}

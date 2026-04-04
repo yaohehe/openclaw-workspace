@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "skills": {
+    "openclaw-tavily-search": {
+      "version": "0.1.0",
+      "installedAt": 1774901701509
+    },
+    "summarize": {
+      "version": "1.0.0",
+      "installedAt": 1774901704216
+    },
+    "agent-browser": {
+      "version": "0.2.0",
+      "installedAt": 1774109337362
+    },
+    "github": {
+      "version": "1.0.0",
+      "installedAt": 1774901761344
+    },
+    "obsidian": {
+      "version": "1.0.0",
+      "installedAt": 1774901822184
+    },
+    "weather": {
+      "version": "1.0.0",
+      "installedAt": 1774901825139
+    },
+    "tencentcloud-lighthouse-skill": {
+      "version": "1.0.0",
+      "installedAt": 1774901882216
+    },
+    "tencent-docs": {
+      "version": "1.0.21",
+      "installedAt": 1774901946876
+    },
+    "tencent-cos-skill": {
+      "version": "1.0.6",
+      "installedAt": 1774902003397
+    },
+    "find-skills-skill": {
+      "version": "1.0.0",
+      "installedAt": 1774902061373
+    },
+    "skill-vetter": {
+      "version": "1.0.0",
+      "installedAt": 1774902064369
+    },
+    "proactive-agent-lite": {
+      "version": "1.0.0",
+      "installedAt": 1774902121692
+    },
+    "free-ride": {
+      "version": "1.0.7",
+      "installedAt": 1774902126959
+    },
+    "auto-updater": {
+      "version": "1.0.0",
+      "installedAt": 1774902182114
+    },
+    "openclaw-agent-optimize": {
+      "version": "1.2.1",
+      "installedAt": 1774902242792
+    },
+    "agent-reach": {
+      "version": "1.1.0",
+      "installedAt": 1774902303656
+    },
+    "self-improving-agent-cn": {
+      "version": "1.0.0",
+      "installedAt": 1774902362181
+    },
+    "memory-setup": {
+      "version": "1.0.0",
+      "installedAt": 1774902364960
+    },
+    "substack-ghostwriting": {
+      "version": "1.1.1",
+      "installedAt": 1774902423928
+    },
+    "substack": {
+      "version": "1.0.0",
+      "installedAt": 1774902482522
+    }
+  }
+}
