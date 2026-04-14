@@ -22,13 +22,19 @@ When triggered, perform these checks and report only if issues detected:
    - Check for plugin errors in logs (gateway.log)
    - Report if any plugin has crashed or disabled
 
+## 🧠 Self-Improving (Official) Heartbeat
+
+- Read `./skills/self-improving/heartbeat-rules.md`
+- Use `~/self-improving/heartbeat-state.md` for last-run markers and action notes
+- If no file inside `~/self-improving/` changed since the last reviewed change, return `HEARTBEAT_OK`
+
 ## 📅 Daily (9:00 AM) Checks
 
 1. **Self-Improving 健康扫描**
-   - Run: `python3 ~/.openclaw/workspace/skills/self-improving-agent-cn/self_repair.py`
-   - 自动检查：已知失败模式是否仍存在 / git 状态是否干净 / gateway 日志错误
-   - 如发现 `⚠️ 发现 N 个问题`：报告摘要，不废话细节
-   - 如发现 `✅ 系统健康`：静默（不需要报告）
+   - Run: `python3 /root/.openclaw/workspace/skills/self-improving/scripts/self_heal.py`
+   - 自动检查：git remote token / 工作区状态 / gateway 日志错误 / publish-articles.py 逻辑
+   - 如发现 `⚠️`：报告摘要，不废话细节
+   - 如发现 `✅`：静默
 
 2. **Skill Updates**
    - Run: `clawhub list --outdated` (if available)
@@ -49,15 +55,15 @@ When triggered, perform these checks and report only if issues detected:
 ## 📆 Weekly (Sunday 10:00 AM) Checks
 
 1. **纠正扫描**
-   - Run: `python3 ~/.openclaw/workspace/skills/self-improving-agent-cn/scan_corrections.py`
+   - Run: `python3 /root/.openclaw/workspace/skills/self-improving/scripts/scan_corrections.py`
    - 扫描最近 7 天对话日志，提取"不对/错了/应该"等纠正短语
-   - 自动写入 `corrections.jsonl`（去重，不重复写入）
+   - 自动写入 `~/self-improving/corrections.md`（去重，不重复写入）
    - 如发现新纠正，报告数量和摘要
 
 2. **知识 Gap 沉淀**
-   - 扫描 `knowledge_gaps.jsonl` 中标记为 "过时" 的条目是否已有新方案
-   - 如有，迁移到 `best_practices.jsonl` 并标记 resolved
-   - 如发现本周新教训（如"API X 不稳定/需绕行"），写入 `knowledge_gaps.jsonl`
+   - 扫描 `~/self-improving/` 中过期或需要更新的条目
+   - 如有，迁移到 best_practices 或标记为 archived
+   - 如发现本周新教训（如"API X 不稳定/需绕行"），写入 `~/self-improving/domains/`
 
 3. **Skill Usage Audit**
    - Review skills/ directory for unused skills
