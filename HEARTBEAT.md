@@ -42,17 +42,32 @@ When triggered, perform these checks and report only if issues detected:
    - Check workspace disk usage
    - Alert if < 1GB free: "Low disk space: X GB remaining"
 
+5. **文章简报**
+   - Run: `python3 /root/.openclaw/workspace/affiliate-blog/daily-report.py`
+   - 输出完整报告到控制台（main session 无 timeout 限制）
+
 ## 📆 Weekly (Sunday 10:00 AM) Checks
 
-1. **Skill Usage Audit**
+1. **纠正扫描**
+   - Run: `python3 ~/.openclaw/workspace/skills/self-improving-agent-cn/scan_corrections.py`
+   - 扫描最近 7 天对话日志，提取"不对/错了/应该"等纠正短语
+   - 自动写入 `corrections.jsonl`（去重，不重复写入）
+   - 如发现新纠正，报告数量和摘要
+
+2. **知识 Gap 沉淀**
+   - 扫描 `knowledge_gaps.jsonl` 中标记为 "过时" 的条目是否已有新方案
+   - 如有，迁移到 `best_practices.jsonl` 并标记 resolved
+   - 如发现本周新教训（如"API X 不稳定/需绕行"），写入 `knowledge_gaps.jsonl`
+
+3. **Skill Usage Audit**
    - Review skills/ directory for unused skills
    - Suggest: "Consider removing: [list] if not used in 30 days"
 
-2. **Configuration Audit**
+4. **Configuration Audit**
    - Verify config has not drifted from baseline (MEMORY.md)
    - Report any unauthorized changes
 
-3. **Security Review**
+5. **Security Review**
    - Check gateway.auth.mode and tokens
    - Verify controlUi.allowedOrigins are expected
 
