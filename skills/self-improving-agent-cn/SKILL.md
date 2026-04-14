@@ -1,89 +1,23 @@
 ---
-name: self-improving-agent
-description: "AI自我改进与记忆系统 - 解决'同类错误反复犯、用户纠正不长记性'的痛点。自动捕获错误、用户纠正、最佳实践，并转化为长期记忆。"
-version: 1.0.0
-author: 老二
+name: self-improving-agent-cn
+description: "AI自我改进与记忆系统（主动版）- 解决'同类错误反复犯、用户纠正不长记性'的痛点。被动记录升级为主动监控+自愈。"
+version: 2.0.0
+author: TechPassive
 ---
 
-# Self-Improving Agent
+# Self-Improving Agent（主动版）
 
-让AI从错误中学习，越用越聪明。
+让 AI 从错误中学习，越用越聪明。**主动监控 + 自动修复 + 记忆驱动**。
 
-## 核心解决的问题
+## 核心升级（v2 相比 v1）
 
-✅ 命令/操作莫名失败，下次还用同样的错方式  
-✅ 反复纠正AI的写法、偏好、风格，它下个会话又忘了  
-✅ 同一个项目里反复踩同一个坑  
-✅ 发现更好的做法/更优解法，却没有系统化记住  
-✅ 外部工具/API变动，AI还在用旧知识  
-✅ 重要经验只存在于当前会话，跨天/跨项目就丢失  
-
-## 安装
-
-```bash
-# 创建记忆目录
-mkdir -p ~/.openclaw/memory/self-improving
-
-# 使用本skill
-cat ~/.openclaw/skills/self-improving-agent/SKILL.md
-```
-
-## 使用方法
-
-### 1. 记录错误（自动）
-
-当命令失败时，自动记录到错误库：
-
-```bash
-# 脚本会自动捕获并记录
-python3 ~/.openclaw/skills/self-improving-agent/log_error.py \
-  --command "npm install xxx" \
-  --error "permission denied" \
-  --fix "use sudo or check permissions"
-```
-
-### 2. 记录用户纠正
-
-当用户说：
-- "不对，应该..."
-- "错了，要用..."
-- "不对，我之前说过..."
-
-自动记录：
-
-```bash
-python3 ~/.openclaw/skills/self-improving-agent/log_correction.py \
-  --topic "代码风格" \
-  --wrong "用了双引号" \
-  --correct "项目要求单引号" \
-  --context "AGENTS.md 第23行"
-```
-
-### 3. 记录最佳实践
-
-发现更好的做法时：
-
-```bash
-python3 ~/.openclaw/skills/self-improving-agent/log_best_practice.py \
-  --category "security" \
-  --practice "安装skill前必须审计代码" \
-  --reason "防止供应链投毒"
-```
-
-### 4. 查看记忆（执行前自动检查）
-
-```bash
-# 执行命令前，先检查是否有相关记忆
-python3 ~/.openclaw/skills/self-improving-agent/check_memory.py \
-  --command "npm install"
-```
-
-输出示例：
-```
-⚠️ 发现相关记忆:
-  [错误] 2026-03-05: npm install 权限失败 → 改用 sudo 或在用户目录安装
-  [纠正] 2026-03-04: 项目使用单引号而非双引号
-```
+| 能力 | v1（被动） | v2（主动） |
+|------|-----------|-----------|
+| 错误捕获 | 手动调用 log_error | 主动扫描日志自动捕获 |
+| 前置检查 | 从不执行 | **每次执行前必须调用** |
+| 系统健康 | 无监控 | heartbeat 时主动扫描 |
+| 自愈能力 | 无 | self_repair.py 自动修复 |
+| 修复验证 | 不验证 | 下次运行时验证上次修复 |
 
 ## 文件结构
 
@@ -92,73 +26,145 @@ python3 ~/.openclaw/skills/self-improving-agent/check_memory.py \
 ├── errors.jsonl          # 错误记录
 ├── corrections.jsonl     # 用户纠正
 ├── best_practices.jsonl  # 最佳实践
-├── knowledge_gaps.jsonl  # 知识盲区
+├── fixes.jsonl           # 修复尝试记录（v2新增）
 └── index.json           # 快速索引
+
+~/.openclaw/workspace/skills/self-improving-agent-cn/
+├── check_memory.py       # 执行前检查
+├── log_error.py          # 手动记录错误
+├── log_correction.py     # 手动记录纠正
+├── log_best_practice.py  # 手动记录实践
+├── health_monitor.py     # 主动健康扫描（v2新增）
+└── self_repair.py        # 自动修复已知模式（v2新增）
 ```
+
+## 主动监控流程（v2 核心）
+
+### 每次 heartbeat 时自动执行
+
+每次心跳（每30分钟）自动运行 `health_monitor.py`：
+- 扫描 cron 任务失败记录
+- 检查 git 状态（未推送/未提交）
+- 扫描 gateway 日志中的 ERROR/FATAL
+- **发现问题立即记录到 errors.jsonl**
+
+### 每天主动自愈检查
+
+每日（9:00 AM）运行 `self_repair.py`：
+- 检查已知失败模式是否仍然存在
+- 验证上次修复是否生效
+- **无法自动修复的问题上报给用户**
+
+## 前置检查（强制）
+
+**每次执行以下操作前，必须调用 check_memory.py**：
+
+1. `git push` / `git pull` — 检查是否有未记录的认证问题
+2. `python3 publish-articles.py` — 检查 token 提取是否正常
+3. 任何外部 API 调用 — 检查是否有相关错误记忆
+
+调用方式：
+```bash
+python3 ~/.openclaw/workspace/skills/self-improving-agent-cn/check_memory.py \
+  --command "git push origin main"
+```
+
+如果发现相关记忆，**必须先处理记忆中的建议，再执行命令**。
+
+## 使用方法
+
+### 1. 执行命令前（必须）
+
+```bash
+python3 ~/.openclaw/workspace/skills/self-improving-agent-cn/check_memory.py \
+  --command "git push"
+```
+输出示例：
+```
+⚠️ 发现相关记忆:
+  [错误] 2026-04-14: git push 401 → Token 提取失败 → 已在 publish-articles.py 中修复
+```
+
+### 2. 记录错误（自动+手动）
+
+自动：heartbeat 时 `health_monitor.py` 自动扫描并记录
+手动：`log_error.py` 在检测到错误时调用
+
+```bash
+python3 ~/.openclaw/workspace/skills/self-improving-agent-cn/log_error.py \
+  --command "git push origin main" \
+  --error "HTTP 401: authentication failed" \
+  --fix "publish-articles.py 已添加 git remote URL token 提取兜底" \
+  --priority high
+```
+
+### 3. 记录用户纠正
+
+当用户说"不对/错了/应该"时，立即调用：
+
+```bash
+python3 ~/.openclaw/workspace/skills/self-improving-agent-cn/log_correction.py \
+  --topic "GitHub Push" \
+  --wrong "Token 提取失败后静默继续" \
+  --correct "Token 提取失败时 raise RuntimeError 并 exit(1)" \
+  --context "publish-articles.py 第16行"
+```
+
+### 4. 运行系统健康检查
+
+```bash
+# 健康扫描（被动发现问题）
+python3 ~/.openclaw/workspace/skills/self-improving-agent-cn/health_monitor.py
+
+# 自愈检查（主动修复已知模式）
+python3 ~/.openclaw/workspace/skills/self-improving-agent-cn/self_repair.py
+```
+
+### 5. 查看记忆
+
+```bash
+# 检查特定命令的记忆
+python3 ~/.openclaw/workspace/skills/self-improving-agent-cn/check_memory.py \
+  --command "git push"
+```
+
+## 与 HEARTBEAT.md 的集成
+
+在 `HEARTBEAT.md` 的每30分钟检查中，添加：
+
+```bash
+# Self-Improving 健康检查
+python3 ~/.openclaw/workspace/skills/self-improving-agent-cn/self_repair.py
+```
+
+如果发现 `⚠️ 发现 N 个问题`，将问题摘要加入心跳报告。
+
+## 已知失败模式库
+
+| ID | 描述 | 修复方案 | 状态 |
+|----|------|---------|------|
+| github_push_401 | GitHub API push 401 | publish-articles.py 添加 git remote URL 兜底 | ✅ 已修复 |
+| git_push_no_token | remote URL 不含 token | 手动检查并修复 remote URL | ✅ 已验证 |
+| isolated_session_token | cron 隔离会话 token 缺失 | 脚本内 git remote 兜底 | ✅ 已修复 |
 
 ## 自动触发场景
 
-| 场景 | 自动记录 | 触发词 |
-|------|----------|--------|
-| 命令失败 | ✅ errors | 退出码非0 |
-| 用户纠正 | ✅ corrections | "不对" "错了" "应该" |
-| 更好的方法 | ✅ best_practices | "更好的" "更高效" "最优" |
-| 知识过时 | ✅ knowledge_gaps | "过时了" "已废弃" "新版是" |
+| 场景 | 触发方式 | 记录位置 |
+|------|---------|---------|
+| Cron 任务失败 | health_monitor.py 主动扫描 | errors.jsonl |
+| Git push 失败 | heartbeat 时检查 git status | errors.jsonl |
+| Gateway 日志错误 | health_monitor.py 主动扫描 | errors.jsonl |
+| 用户口头纠正 | 关键词检测后手动调用 | corrections.jsonl |
+| 发现更好做法 | 手动调用 | best_practices.jsonl |
 
-## 跨项目同步
+## 修复验证流程
 
-重要记忆自动同步到：
-- `~/.openclaw/memory/self-improving/` (全局)
-- 当前项目 `.learnings/` (项目级)
-- `AGENTS.md` (用户偏好)
-- `MEMORY.md` (长期记忆)
-
-## 与现有Skill对比
-
-| 功能 | 原self-improvement | 本skill |
-|------|-------------------|---------|
-| 记录错误 | ✅ | ✅ |
-| 记录纠正 | ✅ | ✅ 增强版 |
-| 自动触发 | ❌ 手动 | ✅ 自动 |
-| 跨项目记忆 | ❌ 项目级 | ✅ 全局+项目 |
-| 执行前检查 | ❌ | ✅ |
-| 知识过时检测 | ❌ | ✅ |
-
-## 示例工作流程
-
-### 场景1：用户纠正代码风格
-
-**用户**: "不对，我说过项目里要用单引号"
-
-**AI动作**:
-1. 自动记录纠正到 `corrections.jsonl`
-2. 更新 `AGENTS.md` 添加代码风格规则
-3. 回复: "已记录，下次会使用单引号"
-
-### 场景2：命令反复失败
-
-**AI**: 执行 `npm install -g xxx`
-**结果**: 权限失败
-
-**AI动作**:
-1. 记录错误到 `errors.jsonl`
-2. 下次执行前检查记忆
-3. 自动改用: `sudo npm install -g xxx` 或本地安装
-
-### 场景3：发现更好做法
-
-**用户**: "其实用 pip install -e . 更高效"
-
-**AI动作**:
-1. 记录最佳实践到 `best_practices.jsonl`
-2. 后续安装Python包时优先使用 editable 模式
-
-## 注意事项
-
-- 记忆文件定期备份到git
-- 敏感信息脱敏后记录
-- 定期review并清理过时记忆
+每次 `self_repair.py` 运行时：
+1. 检查 `errors.jsonl` 中所有 `status: pending` 的错误
+2. 尝试验证修复是否生效
+3. 如果修复成功，更新 `status: fixed`
+4. 如果修复失败且 auto_fix=False，上报给用户
 
 ---
 
-Created: 2026-03-05 by 老二
+v2.0.0 - 升级为主动监控+自愈系统

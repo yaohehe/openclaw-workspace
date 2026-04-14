@@ -24,15 +24,21 @@ When triggered, perform these checks and report only if issues detected:
 
 ## 📅 Daily (9:00 AM) Checks
 
-1. **Skill Updates**
+1. **Self-Improving 健康扫描**
+   - Run: `python3 ~/.openclaw/workspace/skills/self-improving-agent-cn/self_repair.py`
+   - 自动检查：已知失败模式是否仍存在 / git 状态是否干净 / gateway 日志错误
+   - 如发现 `⚠️ 发现 N 个问题`：报告摘要，不废话细节
+   - 如发现 `✅ 系统健康`：静默（不需要报告）
+
+2. **Skill Updates**
    - Run: `clawhub list --outdated` (if available)
    - If updates found: "X skills have updates available"
 
-2. **Error Log Review**
+3. **Error Log Review**
    - Scan gateway.log for ERROR/FATAL in last 24h
    - Report: "X errors detected [link/reference]"
 
-3. **Disk Space**
+4. **Disk Space**
    - Check workspace disk usage
    - Alert if < 1GB free: "Low disk space: X GB remaining"
 

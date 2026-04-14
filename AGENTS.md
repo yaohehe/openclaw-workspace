@@ -221,48 +221,55 @@ Think of it like a human reviewing their journal and updating their mental model
 
 The goal: Be helpful without being annoying. Check in a few times a day, do useful background work, but respect quiet time.
 
-## 🔄 Self-Improvement (self-improving-agent-cn)
+## 🔄 Self-Improvement (self-improving-agent-cn) v2
 
-This system helps you learn from mistakes, user corrections, and best practices automatically.
+**从被动笔记升级为主动监控 + 自动修复**
 
-### Memory Structure
+### 记忆结构
 ```
 ~/.openclaw/memory/self-improving/
-├── errors.jsonl          # Command failures and fixes
-├── corrections.jsonl     # User corrections (style, preferences)
-├── best_practices.jsonl  # Better ways discovered
-├── knowledge_gaps.jsonl  # Outdated or missing knowledge
-└── index.json           # Quick lookup index
+├── errors.jsonl          # 错误记录（由 health_monitor.py 主动扫描）
+├── corrections.jsonl     # 用户纠正
+├── best_practices.jsonl  # 最佳实践
+├── fixes.jsonl           # 修复尝试记录（v2新增）
+└── index.json           # 快速索引
 ```
 
-### Automatic Triggers
-- **Command failures**: Automatically log to `errors.jsonl` with fix suggestion
-- **User corrections**: Detect phrases like "不对", "错了", "应该" → log to `corrections.jsonl`
-- **Better practices**: Detect "更好的", "更高效", "最优" → log to `best_practices.jsonl`
-- **Outdated info**: Detect "过时了", "已废弃", "新版是" → log to `knowledge_gaps.jsonl`
+### 主动监控（v2 核心）
 
-### Pre-Execution Check
-**Before running any command or tool**, check memory:
+**每日 9:00 AM（心跳检查）自动运行：**
 ```bash
-# Pseudocode: always do this before execution
-python3 ~/.openclaw/skills/self-improving-agent/check_memory.py --command "<command>"
+python3 ~/.openclaw/workspace/skills/self-improving-agent-cn/self_repair.py
+```
+- 扫描 cron 失败记录 → 发现模式 → 记录到 errors.jsonl
+- 检查 git 状态 → 发现未推送 → 记录并尝试修复
+- 扫描 gateway 日志 → 发现 ERROR/FATAL → 记录到 errors.jsonl
+- 验证上次修复是否生效
+
+### 前置检查（强制）
+
+**执行以下操作前必须先调用 check_memory：**
+- `git push` / `git pull`
+- `python3 publish-articles.py`
+- 任何外部 API 调用
+
+```bash
+python3 ~/.openclaw/workspace/skills/self-improving-agent-cn/check_memory.py --command "git push"
 ```
 
-If relevant memories found, adjust your approach accordingly.
+发现相关记忆 → 先处理记忆中的建议 → 再执行命令。
 
-### Weekly Reporting
-- Automatically generates improvement summary every Sunday
-- Logs to `~/.openclaw/memory/self-improving/weekly_report_YYYY-MM-DD.md`
-- Include: error trends, correction patterns, knowledge gaps
+### 已知失败模式库
+| ID | 描述 | 状态 |
+|----|------|------|
+| github_push_401 | GitHub API push 401 Token问题 | ✅ 已修复并验证 |
+| git_push_no_token | remote URL 不含 token | ✅ 已验证 |
 
-### Integration with MEMORY.md
-- Periodically (during heartbeat) update `MEMORY.md` with key learnings
-- Sync important corrections to user preferences section
+### 用户纠正自动捕获
+检测到 "不对" / "错了" / "应该" → 立即调用 log_correction.py
 
-### Configuration
-- `auto_analyze`: true (default) - analyze after each session
-- `improvement_log`: `~/.openclaw/memory/self-improving/`
-- `weekly_report_day`: Sunday
+### 每周报告
+每周日生成改进报告：`~/.openclaw/memory/self-improving/weekly_report_YYYY-MM-DD.md`
 
 ## Make It Yours
 
