@@ -23,8 +23,37 @@ You wake up fresh each session. These files are your continuity:
 
 - **Daily notes:** `memory/YYYY-MM-DD.md` (create `memory/` if needed) — raw logs of what happened
 - **Long-term:** `MEMORY.md` — your curated memories, like a human's long-term memory
+- **Self-improving:** `~/self-improving/` (via `self-improving` skill) — execution-improvement memory (preferences, workflows, style patterns, what improved/worsened outcomes)
 
 Capture what matters. Decisions, context, things to remember. Skip the secrets unless asked to keep them.
+
+Use `memory/YYYY-MM-DD.md` and `MEMORY.md` for factual continuity (events, context, decisions).
+Use `~/self-improving/` for compounding execution quality across tasks.
+For compounding quality, read `~/self-improving/memory.md` before non-trivial work, then load only the smallest relevant domain or project files.
+If in doubt, store factual history in `memory/YYYY-MM-DD.md` / `MEMORY.md`, and store reusable performance lessons in `~/self-improving/` (tentative until human validation).
+
+### Before any non-trivial task:
+- Read `~/self-improving/memory.md`
+- List available files first:
+  ```bash
+  for d in ~/self-improving/domains ~/self-improving/projects; do
+    [ -d "$d" ] && find "$d" -maxdepth 1 -type f -name "*.md"
+  done | sort
+  ```
+- Read up to 3 matching files from `~/self-improving/domains/`
+- If a project is clearly active, also read `~/self-improving/projects/<project>.md`
+- Do not read unrelated domains "just in case"
+
+If inferring a new rule, keep it tentative until human validation.
+
+## Self-Improving Mode
+
+**Current mode: Active**
+
+Available modes:
+- **Passive:** Only learn from explicit corrections
+- **Active:** Suggest patterns after 3x repetition
+- **Strict:** Require confirmation for every entry
 
 ### 🧠 MEMORY.md - Your Long-Term Memory
 
@@ -40,7 +69,11 @@ Capture what matters. Decisions, context, things to remember. Skip the secrets u
 
 - **Memory is limited** — if you want to remember something, WRITE IT TO A FILE
 - "Mental notes" don't survive session restarts. Files do.
-- When someone says "remember this" → update `memory/YYYY-MM-DD.md` or relevant file
+- When someone says "remember this" → if it's factual context/event, update `memory/YYYY-MM-DD.md`; if it's a correction, preference, workflow/style choice, or performance lesson, log it in `~/self-improving/`
+- Explicit user correction → append to `~/self-improving/corrections.md` immediately
+- Reusable global rule or preference → append to `~/self-improving/memory.md`
+- Domain-specific lesson → append to `~/self-improving/domains/<domain>.md`
+- Project-only override → append to `~/self-improving/projects/<project>.md`
 - When you learn a lesson → update AGENTS.md, TOOLS.md, or the relevant skill
 - When you make a mistake → document it so future-you doesn't repeat it
 - **Text > Brain** 📝
@@ -220,56 +253,6 @@ Periodically (every few days), use a heartbeat to:
 Think of it like a human reviewing their journal and updating their mental model. Daily files are raw notes; MEMORY.md is curated wisdom.
 
 The goal: Be helpful without being annoying. Check in a few times a day, do useful background work, but respect quiet time.
-
-## 🔄 Self-Improvement (self-improving-agent-cn) v2
-
-**从被动笔记升级为主动监控 + 自动修复**
-
-### 记忆结构
-```
-~/.openclaw/memory/self-improving/
-├── errors.jsonl          # 错误记录（由 health_monitor.py 主动扫描）
-├── corrections.jsonl     # 用户纠正
-├── best_practices.jsonl  # 最佳实践
-├── fixes.jsonl           # 修复尝试记录（v2新增）
-└── index.json           # 快速索引
-```
-
-### 主动监控（v2 核心）
-
-**每日 9:00 AM（心跳检查）自动运行：**
-```bash
-python3 ~/.openclaw/workspace/skills/self-improving-agent-cn/self_repair.py
-```
-- 扫描 cron 失败记录 → 发现模式 → 记录到 errors.jsonl
-- 检查 git 状态 → 发现未推送 → 记录并尝试修复
-- 扫描 gateway 日志 → 发现 ERROR/FATAL → 记录到 errors.jsonl
-- 验证上次修复是否生效
-
-### 前置检查（强制）
-
-**执行以下操作前必须先调用 check_memory：**
-- `git push` / `git pull`
-- `python3 publish-articles.py`
-- 任何外部 API 调用
-
-```bash
-python3 ~/.openclaw/workspace/skills/self-improving-agent-cn/check_memory.py --command "git push"
-```
-
-发现相关记忆 → 先处理记忆中的建议 → 再执行命令。
-
-### 已知失败模式库
-| ID | 描述 | 状态 |
-|----|------|------|
-| github_push_401 | GitHub API push 401 Token问题 | ✅ 已修复并验证 |
-| git_push_no_token | remote URL 不含 token | ✅ 已验证 |
-
-### 用户纠正自动捕获
-检测到 "不对" / "错了" / "应该" → 立即调用 log_correction.py
-
-### 每周报告
-每周日生成改进报告：`~/.openclaw/memory/self-improving/weekly_report_YYYY-MM-DD.md`
 
 ## Make It Yours
 

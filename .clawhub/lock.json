@@ -31,7 +31,7 @@
     },
     "proactive-agent-lite": {
       "version": "1.0.0",
-      "installedAt": 1774902121692
+      "installedAt": 1776164761505
     },
     "self-improving-agent-cn": {
       "version": "1.0.0",
@@ -64,6 +64,10 @@
     "wecom-doc": {
       "version": "1.0.1",
       "installedAt": 1775246893119
+    },
+    "self-improving": {
+      "version": "1.2.16",
+      "installedAt": 1776165422746
     }
   }
 }

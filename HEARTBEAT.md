@@ -54,16 +54,13 @@ When triggered, perform these checks and report only if issues detected:
 
 ## 📆 Weekly (Sunday 10:00 AM) Checks
 
-1. **纠正扫描**
-   - Run: `python3 /root/.openclaw/workspace/skills/self-improving/scripts/scan_corrections.py`
-   - 扫描最近 7 天对话日志，提取"不对/错了/应该"等纠正短语
-   - 自动写入 `~/self-improving/corrections.md`（去重，不重复写入）
-   - 如发现新纠正，报告数量和摘要
-
-2. **知识 Gap 沉淀**
-   - 扫描 `~/self-improving/` 中过期或需要更新的条目
-   - 如有，迁移到 best_practices 或标记为 archived
-   - 如发现本周新教训（如"API X 不稳定/需绕行"），写入 `~/self-improving/domains/`
+1. **每周维护（自省+整合）**
+   - Run: `python3 /root/.openclaw/workspace/skills/self-improving/scripts/weekly_maintenance.py`
+   - 自省：扫描本周工作日志，生成 self-reflection 条目
+   - 纠正扫描：写入 `~/self-improving/corrections.md`
+   - 记忆健康检查：HOT tier 超限警告
+   - 索引更新：同步 index.md
+   - 如有整合结果，简要报告
 
 3. **Skill Usage Audit**
    - Review skills/ directory for unused skills
